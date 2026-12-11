@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GREENPIXEL — Game Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script defer src="/js/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <a class="logo" href="#store" aria-label="GREENPIXEL home"><span class="logo-mark">G</span><strong>GREEN<span>PIXEL</span></strong></a>
+    <nav id="nav">
+      <button class="active" data-page="store" data-i18n="store">Store</button>
+      <button data-page="catalogue" data-i18n="catalogue">Catalogue</button>
+      <button data-page="account" data-i18n="account">Account</button>
+    </nav>
+    <div class="header-search"><input id="headerSearch" type="search" placeholder="Search games by name..." data-i18n-placeholder="searchPlaceholder" aria-label="Search games by name"></div>
+    <div class="head-right">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle black and white theme">◐</button>
+      <div class="lang"><button id="enBtn" class="active" type="button">EN</button><button id="ukBtn" type="button">UK</button></div>
+      <button class="account-btn" data-page="account" data-i18n="account">♙ Account</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="storePage" class="page active">
+    <div class="hero">
+      <div><div class="eyebrow" data-i18n="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</div>
+        <h1 data-i18n-html="heroTitle">Play more.<br><span>Pay less.</span></h1>
+        <p data-i18n="heroText">Discover your next favourite game. Browse popular games and keep every purchase in one place.</p>
+        <button class="primary" data-page="catalogue" data-i18n="browseCatalogue">Browse catalogue ↓</button>
+      </div>
+      <div class="hero-art"><img src="/img/minecraft.png" alt="Featured game artwork"></div>
+    </div>
+    <div class="section-head"><div><h2 data-i18n="topTitle">Top sellers</h2><p data-i18n="topText">Popular games picked by the community</p></div><button class="secondary" data-page="catalogue" data-i18n="allGames">All games</button></div>
+    <div id="topGrid" class="grid"></div>
+  </section>
+
+  <section id="cataloguePage" class="page">
+    <div class="section-head"><div><div class="eyebrow">GREENPIXEL</div><h2 data-i18n="catalogue">Catalogue</h2><p data-i18n="catalogueText">Find your next game by platform, category or price.</p></div><span id="gameCount" class="count"></span></div>
+    <div class="toolbar">
+      <select id="platformFilter" class="control filter" aria-label="Platform"><option value="" data-i18n="allPlatforms">All platforms</option><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo</option><option>Mobile</option></select>
+      <select id="categoryFilter" class="control filter" aria-label="Category"><option value="" data-i18n="allCategories">All categories</option><option>Adventure</option><option>Co-op</option><option>RPG</option><option>Sandbox</option><option>Shooter</option><option>Simulation</option><option>Racing</option><option>Sports</option><option>Casual</option><option>Strategy</option></select>
+      <label class="price-filter"><span data-i18n="maxPrice">Maximum price ($)</span><input id="priceFilter" class="control" type="number" min="0" step=".01" placeholder="Any price"></label>
+    </div>
+    <div id="gameGrid" class="grid"></div>
+  </section>
+
+  <section id="accountPage" class="page">
+    <div class="section-head"><div><div class="eyebrow" data-i18n="playerHub">YOUR PLAYER HUB</div><h2 data-i18n="accountTitle">Account</h2><p data-i18n="accountSub">Sign in or create an account.</p></div></div>
+    <div id="authPanel" class="panel">
+      <div class="tabs"><button id="loginTab" class="active" type="button" data-i18n="login">Log in</button><button id="registerTab" type="button" data-i18n="register">Create account</button></div>
+      <div class="form-grid"><label><span data-i18n="email">Email</span><input class="control" id="authEmail" type="email" autocomplete="username" placeholder="name@example.com"></label><label><span data-i18n="password">Password</span><input class="control" id="authPass" type="password" autocomplete="current-password" placeholder="Password"></label><button class="primary wide" id="authSubmit" type="button" data-i18n="login">Log in</button></div>
+      <p class="muted" id="authHint" data-i18n="authHint">Your account is stored securely by the store server.</p>
+    </div>
+    <div id="profilePanel" hidden>
+      <div class="panel profile-head"><div><div class="eyebrow" data-i18n="signedIn">SIGNED IN AS</div><h2 id="profileName"></h2></div><button class="secondary" id="logoutBtn" data-i18n="logout">Log out</button></div>
+      <div class="panel"><h3 data-i18n="library">🎮 My games</h3><div id="ownedList"></div></div>
+    </div>
+  </section>
+
+  <section id="adminPage" class="page">
+    <div class="section-head"><div><div class="eyebrow">STORE MANAGEMENT</div><h2>Admin panel</h2><p>Manage games and review purchase history.</p></div></div>
+    <div id="adminLoginPanel" class="panel"><h3>Admin sign in</h3><div class="form-grid"><label>Email<input class="control" id="adminEmail" type="email" value="admin@admingp"></label><label>Password<input class="control" id="adminPass" type="password" placeholder="Password"></label><button class="primary wide" id="adminLoginBtn">Sign in</button></div></div>
+    <div id="adminTools" hidden>
+      <div class="panel"><h3>Add a game</h3><div class="form-grid">
+        <label>Game name<input id="newName" class="control"></label>
+        <label>Platform<select id="newPlatform" class="control"><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo</option><option>Mobile</option></select></label>
+        <label>Price (USD)<input id="newPrice" class="control" type="number" min="0" step=".01"></label>
+        <label>Category<select id="newCategory" class="control"><option>Adventure</option><option>Co-op</option><option>RPG</option><option>Sandbox</option><option>Shooter</option><option>Simulation</option><option>Racing</option><option>Sports</option><option>Casual</option><option>Strategy</option></select></label>
+        <button class="primary wide" id="addGameBtn">＋ Add game</button>
+      </div></div>
+      <div class="panel"><h3>Catalogue management</h3><div class="table-scroll"><table class="admin-table"><thead><tr><th>Game</th><th>Platform</th><th>Price</th><th>Action</th></tr></thead><tbody id="adminRows"></tbody></table></div></div>
+      <div class="panel"><h3>Purchase history</h3><p class="muted">Every completed demo checkout is recorded here.</p><div class="table-scroll"><table class="admin-table"><thead><tr><th>User</th><th>Game</th><th>Paid</th><th>Date and time</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap footer-inner"><span>© 2026 GREENPIXEL</span><button class="footer-admin" id="adminLink">Admin</button></div></footer>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-back" id="buyModal"><div class="modal"><div class="eyebrow">CHECKOUT</div><h2 id="buyTitle">Complete your order</h2><p id="buyDescription"></p><div class="modal-actions"><button class="secondary" id="cancelBuy" data-i18n="cancel">Cancel</button><button class="primary" id="confirmBuy" data-i18n="confirmBuy">Confirm purchase</button></div></div></div>
+</body></html>

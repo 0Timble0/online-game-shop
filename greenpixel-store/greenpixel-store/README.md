@@ -1,0 +1,34 @@
+# GREENPIXEL game store
+
+## Run locally
+1. Install Node.js 18 or newer.
+2. In this folder run `npm install`.
+3. Run `npm start`.
+4. Open http://localhost:3000.
+
+The server creates `data/greenpixel.sqlite` automatically and seeds the sample games and admin user on first start.
+
+## Admin account
+- Email: `admin@admingp`
+- Initial password: `123`
+
+This initial password is intentionally the value requested. Change it before exposing the site to the internet. Set `ADMIN_PASSWORD` before the first server start to choose a different initial password. Existing admin accounts are not overwritten.
+
+## How accounts and purchases work
+- Registration and sign-in go to the Express backend.
+- Passwords are hashed with bcrypt; plaintext passwords are not stored.
+- Login state uses an HTTP-only session cookie. The session store is SQLite.
+- A successful checkout inserts a purchase row containing user, game, amount and timestamp. It also increments the game's sales count.
+- The admin-only purchase-history endpoint returns all purchase records. Only accounts with the `admin` role can access it.
+- The current checkout is a demo: no payment provider is connected and no real money is charged. A production store must verify payment with a payment processor before recording a paid order.
+- The black/white theme preference is saved in browser localStorage.
+
+## Project layout
+- `index.html` — page markup
+- `css/styles.css` — styles
+- `js/app.js` — browser logic
+- `img/minecraft.png` — placeholder game image; replace with your real artwork
+- `server.js` — backend/API
+- `data/` — SQLite database and session database, created at runtime
+
+Before production deployment, set a long random `SESSION_SECRET`, use HTTPS, change the admin password, add rate limiting/CSRF protection, and configure backups.
