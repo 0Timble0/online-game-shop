@@ -22,7 +22,7 @@ header{position:sticky;top:0;z-index:10;background:#080b09ed;backdrop-filter:blu
 </div></header>
 <main class="wrap">
 <section id="storePage" class="page active">
-  <div class="hero"><div><div class="eyebrow" data-i18n="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</div><h1 data-i18n-html="heroTitle">Play more.<br><span>Pay less.</span></h1><p data-i18n="heroText">Discover your next favourite game. Browse across platforms, save your wishlist and keep every purchase in one place.</p><button class="primary" onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})" data-i18n="explore">Explore games ↓</button></div><div class="hero-art"><div class="hero-symbol">✳</div><div class="hero-tag">LEVEL UP YOUR LIBRARY</div></div></div>
+  <div class="hero"><div><div class="eyebrow" data-i18n="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</div><h1 data-i18n-html="heroTitle">Play more.<br><span>Pay less.</span></h1><p data-i18n="heroText">Discover your next favourite game. Browse across platforms, save your wishlist and keep every purchase in one place.</p><button class="primary" onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})" data-i18n="explore">Explore games ↓</button></div><div class="hero-art"><img src="https://www.universityofcalifornia.edu/sites/default/files/styles/article_default_banner/public/angry-gamer.jpg?h=119335f7&amp;itok=fQnBejnm" alt="Gamer playing a video game" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div></div>
   <div class="toolbar">
     <div class="searchbox"><input id="searchInput" placeholder="Search games by name..." oninput="renderGames()" data-i18n-placeholder="searchPlaceholder"></div>
     <select id="platformFilter" class="control filter" onchange="renderGames()"><option value="">All platforms</option><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo</option><option>Mobile</option></select>
@@ -31,24 +31,24 @@ header{position:sticky;top:0;z-index:10;background:#080b09ed;backdrop-filter:blu
   </div>
   <div id="catalogue"><div class="section-head"><div><h2 data-i18n="featured">Explore the catalogue</h2><p data-i18n="catalogueText">Hand-picked games for every kind of player</p></div><span id="gameCount" class="count"></span></div><div id="gameGrid" class="grid"></div></div>
 </section>
-<section id="topsPage" class="page"><div class="section-head"><div><div class="eyebrow">COMMUNITY FAVOURITES</div><h2 data-i18n="topTitle">Top 20 sellers</h2><p data-i18n="topText">A demo ranking of the most popular games in this store</p></div></div><div id="topGrid" class="grid"></div></section>
+<section id="topsPage" class="page"><div class="section-head"><div><div class="eyebrow">COMMUNITY FAVOURITES</div><h2 data-i18n="topTitle">Top 20 sellers</h2><p data-i18n="topText">Ranking of the most popular games in this store</p></div></div><div id="topGrid" class="grid"></div></section>
 <section id="accountPage" class="page">
  <div class="section-head"><div><div class="eyebrow" data-i18n="accountEyebrow">YOUR PLAYER HUB</div><h2 data-i18n="accountTitle">Personal account</h2><p data-i18n="accountSub">Sign in to manage your library and wishlist</p></div></div>
  <div id="authPanel" class="panel"><div class="tabs"><button id="loginTab" class="active" onclick="authMode='login';renderAccount()" data-i18n="login">Log in</button><button id="registerTab" onclick="authMode='register';renderAccount()" data-i18n="register">Create account</button></div><div class="form-grid"><input class="control" id="authUser" placeholder="Username"><input class="control" id="authPass" type="password" placeholder="Password"><button class="primary wide" onclick="authenticate()" id="authSubmit">Log in</button></div><p class="muted" data-i18n="demoAuth">Demo account only: account details are stored in this browser, not on a secure server.</p></div>
  <div id="profilePanel" style="display:none"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="eyebrow" data-i18n="signedIn">SIGNED IN AS</div><h2 id="profileName"></h2></div><button class="secondary" onclick="logout()" data-i18n="logout">Log out</button></div></div><div class="panel"><h3 data-i18n="library">🎮 My games</h3><div id="ownedList"></div></div><div class="panel"><h3 data-i18n="wishlist">♡ My wishlist</h3><div id="wishList"></div></div></div>
 </section>
 <section id="adminPage" class="page">
- <div class="section-head"><div><div class="eyebrow">STORE MANAGEMENT</div><h2>Admin panel</h2><p>Manage catalogue items and demo pricing</p></div></div>
- <div class="panel"><h3>Admin access</h3><div class="form-grid"><input id="adminPass" class="control" type="password" placeholder="Admin password"><button class="primary" onclick="adminLogin()">Unlock panel</button></div><p class="muted">Default demo password: <b>admin123</b>. Game cards automatically load real artwork from Steam or Wikipedia where available. You can override it with a direct image URL or upload an image file. Uploaded images are saved in this browser. Change ADMIN_PASSWORD in the script before publishing.</p></div>
+ <div class="section-head"><div><div class="eyebrow">STORE MANAGEMENT</div><h2>Admin panel</h2><p>Manage catalogue items and pricing</p></div></div>
+ <div class="panel"><h3>Admin access</h3><div class="form-grid"><input id="adminPass" class="control" type="password" placeholder="Admin password"><button class="primary" onclick="adminLogin()">Unlock panel</button></div></div>
  <div id="adminTools" style="display:none">
   <div class="panel"><h3>Add a game</h3><div class="form-grid"><input id="newName" class="control" placeholder="Game name"><select id="newPlatform" class="control"><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo</option><option>Mobile</option></select><input id="newPrice" class="control" type="number" min="0" step=".01" placeholder="Price (USD; 0 = free)"><input id="newImageUrl" class="control" type="url" placeholder="Game image URL (optional)"><input id="newImageFile" class="control" type="file" accept="image/*" aria-label="Upload game image"><select id="newCategory" class="control"><option>Adventure</option><option>Co-op</option><option>RPG</option><option>Sandbox</option><option>Shooter</option><option>Simulation</option><option>Racing</option><option>Sports</option><option>Casual</option><option>Strategy</option></select><button class="primary wide" onclick="addGame()">＋ Add game</button></div></div>
   <div class="panel"><h3>Edit catalogue prices</h3><div style="overflow:auto"><table class="admin-table"><thead><tr><th>Game</th><th>Platform</th><th>Price (USD)</th><th>Action</th></tr></thead><tbody id="adminRows"></tbody></table></div></div>
  </div>
 </section>
 </main>
-<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap"><span>© 2026 GREENPIXEL — Demo game store</span><span>Demo checkout only · No real payments are processed</span><a href="#" onclick="showPage('admin');return false">Admin</a></div></footer>
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap"><span>© 2026 GREENPIXEL</span><a href="#" onclick="showPage('admin');return false">Admin</a></div></footer>
 <div class="toast" id="toast"></div>
-<div class="modal-back" id="buyModal"><div class="modal"><div class="eyebrow">DEMO CHECKOUT</div><h2 id="buyTitle">Complete your order</h2><p id="buyDescription">This is a demo purchase. No card details or real payment are needed.</p><div class="modal-actions"><button class="secondary" onclick="closeBuy()" data-i18n="cancel">Cancel</button><button class="primary" onclick="confirmBuy()" data-i18n="confirmBuy">Confirm demo purchase</button></div></div></div>
+<div class="modal-back" id="buyModal"><div class="modal"><div class="eyebrow">DEMO CHECKOUT</div><h2 id="buyTitle">Complete your order</h2><p id="buyDescription">This is a demo purchase. No card details or real payment are needed.</p><div class="modal-actions"><button class="secondary" onclick="closeBuy()" data-i18n="cancel">Cancel</button><button class="primary" onclick="confirmBuy()" data-i18n="confirmBuy">Confirm purchase</button></div></div></div>
 <script>
 const ADMIN_PASSWORD='admin123';
 const seed=[
@@ -111,7 +111,24 @@ function hydrateArtwork(root=document){
     }
   });
 }
+const suppliedArtwork={
+  'Minecraft':'https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/key-art/Onboarding_Card-A_For-Beginners_600x600.jpg?v=1718742519476',
+  'Fortnite':'https://m.media-amazon.com/images/M/MV5BMTZlMmIxM2EtN2Y4Zi00M2ZhLTk3NzgtNjJmZTU0MTQ3YjcwXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg',
+  'Astro Bot':'https://image.api.playstation.com/vulcan/ap/rnd/202406/0500/8f15268257b878597757fcc5f2c9545840867bc71fc863b1.png',
+  'Valorant':'https://www.riotgames.com/darkroom/1440/8d5c497da1c2eeec8cffa99b01abc64b:5329ca773963a5b739e98e715957ab39/ps-f2p-val-console-launch-16x9.jpg',
+  'Gran Turismo 7':'https://image.api.playstation.com/vulcan/ap/rnd/202202/2806/xreKEb65CYM6LKfzgiNLFKlV.png',
+  'Roblox':'https://images.rbxcdn.com/5348266ea6c5e67b19d6a814cbbb70f6.jpg',
+  'Mario Kart 8 Deluxe':'https://media.gq-magazine.co.uk/photos/5d139ef57fcc8ee44b8204e3/1:1/w_1280,h_1280,c_limit/Mario-Kart-8-Deluxe-01-GQ-20Apr17_Nintendo_b.jpg',
+  'Super Mario Odyssey':'https://img.redbull.com/images/c_crop,x_1560,y_0,h_3574,w_2859/c_fill,w_450,h_600/q_auto,f_auto/redbullcom/2017/10/26/c12d0d43-4943-4cd3-ab1b-3cf654452046/super-mario-odyssey-5-secrets',
+  'Pokémon UNITE':'https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/store/software/switch/70010000043292/91e382e3e87726746dc714d3cab616a57ead6d797cff8c2f757b448534ce7cf4',
+  'Animal Crossing: New Horizons':'https://thumb.wikimedia.org/wikipedia/en/thumb/1/1f/Animal_Crossing_New_Horizons.jpg/250px-Animal_Crossing_New_Horizons.jpg?utm_source=en.wikipedia.org& utm_campaign=parser&utm_content=thumbnail'.replace('& ', '&'),
+  'Brawl Stars':'https://supercell.com/_next/static/media/games_thumbnail_brawlstars.59dcf516.jpg',
+  'PEAK':'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3527290/c6791f0f1b7b29f6304e283ac7a2cabc27c7eb0d/capsule_616x353.jpg?t=1792684718',
+  'Peak':'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3527290/c6791f0f1b7b29f6304e283ac7a2cabc27c7eb0d/capsule_616x353.jpg?t=1792684718'
+};
 function art(g){
+  const supplied=suppliedArtwork[g.name];
+  if(supplied) return `<img src="${supplied}" alt="${escapeHtml(g.name)} game artwork" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;
   if(g.image) return `<img src="${g.image}" alt="${escapeHtml(g.name)} game artwork" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;
   const name=escapeHtml(g.name);
   return `<img data-game-art="${name}" alt="${name} official game artwork" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;background:#17251b">`;
