@@ -32,7 +32,7 @@ if (!count) {
   tx(seed);
 }
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@admingp';
-const adminPassword = process.env.ADMIN_PASSWORD || '123';
+const adminPassword = process.env.ADMIN_PASSWORD || 'password123';
 const existingAdmin = db.prepare('SELECT id FROM users WHERE email=?').get(adminEmail);
 if (!existingAdmin) db.prepare('INSERT INTO users(email,password_hash,role) VALUES(?,?,?)').run(adminEmail,bcrypt.hashSync(adminPassword,12),'admin');
 
