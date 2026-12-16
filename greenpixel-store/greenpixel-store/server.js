@@ -45,7 +45,6 @@ app.use(session({
 }));
 app.use(express.static(path.join(__dirname)));
 function requireUser(req,res,next){if(!req.session.user)return res.status(401).json({error:'Please sign in.'});next()}
-function requireAdmin(req,res,next){if(!req.session.user||req.session.user.role!=='admin')return res.status(403).json({error:'Admin access required.'});next()}
 app.get('/api/games',(req,res)=>res.json({games:db.prepare('SELECT * FROM games ORDER BY id').all()}));
 app.post('/api/auth/register',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||'');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8)return res.status(400).json({error:'Enter a valid email and a password of at least 8 characters.'});try{const info=db.prepare('INSERT INTO users(email,password_hash,role) VALUES(?,?,?)').run(email,await bcrypt.hash(password,12),'user');req.session.user={id:info.lastInsertRowid,email,role:'user'};res.json({user:req.session.user})}catch(e){res.status(409).json({error:'An account with that email already exists.'})}});
 app.post('/api/auth/login',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||''),user=db.prepare('SELECT * FROM users WHERE email=?').get(email);if(!user||!(await bcrypt.compare(password,user.password_hash)))return res.status(401).json({error:'Email or password is incorrect.'});req.session.user={id:user.id,email:user.email,role:user.role};res.json({user:req.session.user})});
