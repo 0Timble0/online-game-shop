@@ -32,8 +32,24 @@ if (!count) {
 }
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@admingp';
 const adminPassword = process.env.ADMIN_PASSWORD || '123';
-const existingAdmin = db.prepare('SELECT id FROM users WHERE email=?').get(adminEmail);
-if (!existingAdmin) db.prepare('INSERT INTO users(email,password_hash,role) VALUES(?,?,?)').run(adminEmail,bcrypt.hashSync(adminPassword,12),'admin');
+
+const existingAdmin = db.prepare(
+    'SELECT id FROM users WHERE email=?'
+).get(adminEmail);
+
+if (!existingAdmin) {
+    db.prepare(
+        'INSERT INTO users(email,password_hash,role) VALUES(?,?,?)'
+    ).run(
+        adminEmail,
+        bcrypt.hashSync(adminPassword, 12),
+        'admin'
+    );
+} else {
+    db.prepare(
+        "UPDATE users SET role='admin' WHERE email=?"
+    ).run(adminEmail);
+}
 
 app.use(express.json({limit:'1mb'}));
 app.use(session({
