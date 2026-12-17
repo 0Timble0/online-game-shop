@@ -51,6 +51,8 @@ if (!existingAdmin) {
     ).run(adminEmail);
 }
 
+app.set('trust proxy', 1);
+
 app.use(express.json({limit:'1mb'}));
 app.use(session({
   store: new SQLiteStore({db:'sessions.sqlite',dir:dbDir}),
@@ -63,8 +65,51 @@ function requireUser(req,res,next){if(!req.session.user)return res.status(401).j
 function requireAdmin(req,res,next){if(!req.session.user||req.session.user.role!=='admin')return res.status(403).json({error:'Admin access required.'});next()}
 app.get('/api/games',(req,res)=>res.json({games:db.prepare('SELECT * FROM games ORDER BY id').all()}));
 app.post('/api/auth/register',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||'');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8)return res.status(400).json({error:'Enter a valid email and a password of at least 8 characters.'});try{const info=db.prepare('INSERT INTO users(email,password_hash,role) VALUES(?,?,?)').run(email,await bcrypt.hash(password,12),'user');req.session.user={id:info.lastInsertRowid,email,role:'user'};res.json({user:req.session.user})}catch(e){res.status(409).json({error:'An account with that email already exists.'})}});
-app.post('/api/auth/login',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||''),user=db.prepare('SELECT * FROM users WHERE email=?').get(email);if(!user||!(await bcrypt.compare(password,user.password_hash)))return res.status(401).json({error:'Email or password is incorrect.'});req.session.user={id:user.id,email:user.email,role:user.role};res.json({user:req.session.user})});
+Replace the entire route with:
+app.post('/api/auth/login', async (req, res) => {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+
+    const user = db.prepare(
+        'SELECT * FROM users WHERE email = ?'
+    ).get(email);
+
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+        return res.status(401).json({
+            error: 'Email or password is incorrect.'
+        });
+    }
+
+    req.session.user = {
+        id: user.id,
+        email: user.email,
+        role: user.role
+    };
+
+    req.session.save((err) => {
+        if (err) {
+            return res.status(500).json({
+                error: 'Could not save login session.'
+            });
+        }
+
+        res.json({
+            user: req.session.user
+        });
+    });
+});
 app.get('/api/auth/me',(req,res)=>res.json({user:req.session.user||null}));
+app.get('/api/debug/admin', (req, res) => {
+    const admin = db.prepare(
+        'SELECT id, email, role FROM users WHERE email = ?'
+    ).get(process.env.ADMIN_EMAIL || 'admin@admingp');
+
+    res.json({
+        loggedIn: !!req.session.user,
+        sessionUser: req.session.user || null,
+        databaseAdmin: admin || null
+    });
+});
 app.post('/api/auth/logout',(req,res)=>req.session.destroy(()=>res.json({ok:true})));
 app.post('/api/purchases',requireUser,(req,res)=>{const game=db.prepare('SELECT * FROM games WHERE id=?').get(Number(req.body.gameId));if(!game)return res.status(404).json({error:'Game not found.'});const result=db.transaction(()=>{const p=db.prepare('INSERT INTO purchases(user_id,game_id,amount) VALUES(?,?,?)').run(req.session.user.id,game.id,game.price);db.prepare('UPDATE games SET sales=sales+1 WHERE id=?').run(game.id);return p.lastInsertRowid})();res.json({purchaseId:result,ok:true})});
 app.get('/api/purchases/mine',requireUser,(req,res)=>{const purchases=db.prepare('SELECT p.id,p.amount,p.purchased_at AS purchasedAt,g.name AS gameName,g.platform FROM purchases p JOIN games g ON g.id=p.game_id WHERE p.user_id=? ORDER BY p.purchased_at DESC,p.id DESC').all(req.session.user.id);res.json({purchases})});
