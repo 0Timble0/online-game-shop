@@ -5,7 +5,6 @@ const bcrypt = require('bcryptjs');
 const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
-const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,7 +31,7 @@ if (!count) {
   tx(seed);
 }
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@admingp';
-const adminPassword = process.env.ADMIN_PASSWORD || 'password123';
+const adminPassword = process.env.ADMIN_PASSWORD || '123';
 const existingAdmin = db.prepare('SELECT id FROM users WHERE email=?').get(adminEmail);
 if (!existingAdmin) db.prepare('INSERT INTO users(email,password_hash,role) VALUES(?,?,?)').run(adminEmail,bcrypt.hashSync(adminPassword,12),'admin');
 
@@ -45,65 +44,15 @@ app.use(session({
 }));
 app.use(express.static(path.join(__dirname)));
 function requireUser(req,res,next){if(!req.session.user)return res.status(401).json({error:'Please sign in.'});next()}
+function requireAdmin(req,res,next){if(!req.session.user||req.session.user.role!=='admin')return res.status(403).json({error:'Admin access required.'});next()}
 app.get('/api/games',(req,res)=>res.json({games:db.prepare('SELECT * FROM games ORDER BY id').all()}));
 app.post('/api/auth/register',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||'');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8)return res.status(400).json({error:'Enter a valid email and a password of at least 8 characters.'});try{const info=db.prepare('INSERT INTO users(email,password_hash,role) VALUES(?,?,?)').run(email,await bcrypt.hash(password,12),'user');req.session.user={id:info.lastInsertRowid,email,role:'user'};res.json({user:req.session.user})}catch(e){res.status(409).json({error:'An account with that email already exists.'})}});
 app.post('/api/auth/login',async(req,res)=>{const email=String(req.body.email||'').trim().toLowerCase(),password=String(req.body.password||''),user=db.prepare('SELECT * FROM users WHERE email=?').get(email);if(!user||!(await bcrypt.compare(password,user.password_hash)))return res.status(401).json({error:'Email or password is incorrect.'});req.session.user={id:user.id,email:user.email,role:user.role};res.json({user:req.session.user})});
 app.get('/api/auth/me',(req,res)=>res.json({user:req.session.user||null}));
 app.post('/api/auth/logout',(req,res)=>req.session.destroy(()=>res.json({ok:true})));
-app.post('/api/admin/bootstrap', async (req, res) => {
-  try {
-    const token = String(req.body.token || '');
-    const expectedToken = process.env.BOOTSTRAP_TOKEN || '';
-
-    if (!expectedToken ||
-        token.length !== expectedToken.length ||
-        !crypto.timingSafeEqual(
-          Buffer.from(token),
-          Buffer.from(expectedToken)
-        )) {
-      return res.status(403).json({ error: 'Invalid setup token.' });
-    }
-
-    const email = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-    const password = String(process.env.ADMIN_PASSWORD || '');
-
-    if (!email || !password) {
-      return res.status(500).json({
-        error: 'ADMIN_EMAIL and ADMIN_PASSWORD must be configured.'
-      });
-    }
-
-    const existing = db.prepare(
-      'SELECT id FROM users WHERE email = ?'
-    ).get(email);
-
-    if (existing) {
-      db.prepare(
-        'UPDATE users SET role = ?, password_hash = ? WHERE id = ?'
-      ).run('admin', await bcrypt.hash(password, 12), existing.id);
-    } else {
-      db.prepare(
-        'INSERT INTO users(email, password_hash, role) VALUES(?,?,?)'
-      ).run(email, await bcrypt.hash(password, 12), 'admin');
-    }
-
-    req.session.user = {
-      id: existing ? existing.id : db.prepare(
-        'SELECT id FROM users WHERE email = ?'
-      ).get(email).id,
-      email,
-      role: 'admin'
-    };
-
-    req.session.save(err => {
-      if (err) return res.status(500).json({ error: 'Session error.' });
-      res.json({ success: true, message: 'Admin account configured.' });
-    });
-
-  } catch (error) {
-    res.status(500).json({ error: 'Admin setup failed.' });
-  }
-});
 app.post('/api/purchases',requireUser,(req,res)=>{const game=db.prepare('SELECT * FROM games WHERE id=?').get(Number(req.body.gameId));if(!game)return res.status(404).json({error:'Game not found.'});const result=db.transaction(()=>{const p=db.prepare('INSERT INTO purchases(user_id,game_id,amount) VALUES(?,?,?)').run(req.session.user.id,game.id,game.price);db.prepare('UPDATE games SET sales=sales+1 WHERE id=?').run(game.id);return p.lastInsertRowid})();res.json({purchaseId:result,ok:true})});
 app.get('/api/purchases/mine',requireUser,(req,res)=>{const purchases=db.prepare('SELECT p.id,p.amount,p.purchased_at AS purchasedAt,g.name AS gameName,g.platform FROM purchases p JOIN games g ON g.id=p.game_id WHERE p.user_id=? ORDER BY p.purchased_at DESC,p.id DESC').all(req.session.user.id);res.json({purchases})});
+app.get('/api/admin/purchases',requireAdmin,(req,res)=>{const purchases=db.prepare('SELECT p.id,p.amount,p.purchased_at AS purchasedAt,u.email,g.name AS gameName,g.platform FROM purchases p JOIN users u ON u.id=p.user_id JOIN games g ON g.id=p.game_id ORDER BY p.purchased_at DESC,p.id DESC').all();res.json({purchases})});
+app.post('/api/admin/games',requireAdmin,(req,res)=>{const {name,platform,price,category}=req.body;if(!String(name||'').trim()||!Number.isFinite(Number(price))||Number(price)<0)return res.status(400).json({error:'Provide a name and valid non-negative price.'});const info=db.prepare('INSERT INTO games(name,platform,price,category) VALUES(?,?,?,?)').run(String(name).trim(),String(platform),Number(price),String(category));res.json({id:info.lastInsertRowid})});
+app.patch('/api/admin/games/:id',requireAdmin,(req,res)=>{const price=Number(req.body.price);if(!Number.isFinite(price)||price<0)return res.status(400).json({error:'Enter a valid price.'});const info=db.prepare('UPDATE games SET price=? WHERE id=?').run(price,Number(req.params.id));if(!info.changes)return res.status(404).json({error:'Game not found.'});res.json({ok:true})});
 app.listen(PORT,()=>console.log(`GREENPIXEL running on http://localhost:${PORT}`));
