@@ -10,7 +10,7 @@ The server creates `data/greenpixel.sqlite` automatically and seeds the sample g
 
 ## Admin account
 - Email: `admin@admingp`
-- Initial password: `password123`
+- Initial password: `123`
 
 This initial password is intentionally the value requested. Change it before exposing the site to the internet. Set `ADMIN_PASSWORD` before the first server start to choose a different initial password. Existing admin accounts are not overwritten.
 
@@ -36,3 +36,26 @@ Before production deployment, set a long random `SESSION_SECRET`, use HTTPS, cha
 
 ### Game cover images
 Admins can upload JPG, PNG, WEBP, or GIF covers (up to 5 MB) when adding a game or editing an existing game's price. Uploaded files are stored in `img/` and their paths are saved with each game. Run `npm install` after updating dependencies.
+
+## Keep uploads and database data on Render across deploys
+
+Render's normal service filesystem is ephemeral. To keep uploaded game covers,
+SQLite users, purchases, games, and sessions across deploys, attach a **persistent
+disk** to the web service (persistent disks require a paid Render service).
+
+1. In Render, open the web service and add a persistent disk.
+2. Set its mount path to `/var/data`.
+3. In the service's Environment settings, add:
+   - `DATA_DIR=/var/data`
+   - `IMAGE_DIR=/var/data/img`
+4. Redeploy the service.
+
+The server creates `/var/data/img` automatically and serves those files at `/img/...`.
+The SQLite database and session database are stored under `/var/data` as well.
+
+**Important:** Adding a disk does not automatically copy files from the old ephemeral
+filesystem. Back up/download any existing `data/` and uploaded `img/` files before
+switching if you need to preserve the current accounts, purchases, game settings,
+and covers. Keep regular backups of the persistent disk; it is persistent storage,
+not a substitute for backups. On Render's free plan, use external managed storage
+(e.g. a hosted database plus object storage) instead of relying on the local filesystem.

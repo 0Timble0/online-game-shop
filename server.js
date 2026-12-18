@@ -10,7 +10,7 @@ const multer = require('multer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const dbDir = path.join(__dirname, 'data');
+const dbDir = process.env.DATA_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(dbDir, {recursive:true});
 const db = new Database(path.join(dbDir, 'greenpixel.sqlite'));
 db.pragma('journal_mode = WAL');
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS purchases (id INTEGER PRIMARY KEY, user_id INTEGER NO
 const gameColumns = db.prepare('PRAGMA table_info(games)').all().map(column => column.name);
 if (!gameColumns.includes('image')) db.exec('ALTER TABLE games ADD COLUMN image TEXT');
 
-const imageDir = path.join(__dirname, 'img');
+const imageDir = process.env.IMAGE_DIR || path.join(__dirname, 'img');
 fs.mkdirSync(imageDir, {recursive:true});
 const imageStorage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, imageDir),
@@ -84,7 +84,10 @@ app.use(session({
   resave:false,saveUninitialized:false,
   cookie:{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:1000*60*60*24*7}
 }));
-app.use(express.static(path.join(__dirname)));
+// Serve uploaded covers from the configured image directory. On Render, set IMAGE_DIR
+// to a directory on a mounted persistent disk (for example /var/data/img).
+app.use('/img', express.static(imageDir));
+app.use(express.static(path.join(__dirname))); 
 function requireUser(req,res,next){if(!req.session.user)return res.status(401).json({error:'Please sign in.'});next()}
 function requireAdmin(req,res,next){if(!req.session.user||req.session.user.role!=='admin')return res.status(403).json({error:'Admin access required.'});next()}
 app.get('/api/games',(req,res)=>res.json({games:db.prepare('SELECT * FROM games ORDER BY id').all()}));
