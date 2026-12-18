@@ -10,7 +10,7 @@ The server creates `data/greenpixel.sqlite` automatically and seeds the sample g
 
 ## Admin account
 - Email: `admin@admingp`
-- Initial password: `123`
+- Initial password: `password123`
 
 This initial password is intentionally the value requested. Change it before exposing the site to the internet. Set `ADMIN_PASSWORD` before the first server start to choose a different initial password. Existing admin accounts are not overwritten.
 
